@@ -72,10 +72,10 @@ export class Register {
 
     this.service.create(request).subscribe({
       next: () => {
-        this.router.navigate(['login']);
+        this.router.navigate(['verify'], { queryParams: { correo: request.correo!.trim() } });
         this.alerta.success(
-          `El usuario '${request.usuario}' fue agregado con éxito`,
-          'Usuario Agregado',
+          'Usuario registrado',
+          `Te enviamos un código a '${request.correo}' para verificar tu cuenta.`,
         );
       },
       error: (err: HttpErrorResponse) => {

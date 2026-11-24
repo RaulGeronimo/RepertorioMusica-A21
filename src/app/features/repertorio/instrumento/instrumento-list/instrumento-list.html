@@ -33,7 +33,7 @@
         <div class="col-md-4 mb-4">
             <div class="card text-center">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    {{dato.nombre}}
+                    <span class="titulo" [title]="dato.nombre">{{dato.nombre}}</span>
 
                     <div class="btn-group" role="group" aria-label="Basic mixed styles example">
                         @if(puedeEliminarInstrumento){

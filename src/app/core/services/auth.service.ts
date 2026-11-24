@@ -323,4 +323,14 @@ export class AuthService {
     }
   }
   //#endregion Extraer datos Usuario
+
+  //#region Validar Correo
+  reenviarCodigoVerificacion(correo: string) {
+    return this.http.post(`${this.API_URI}/verificar-correo/reenviar`, { correo });
+  }
+
+  verificarCorreo(correo: string, codigo: string) {
+    return this.http.post(`${this.API_URI}/verificar-correo/confirmar`, { correo, codigo });
+  }
+  //#endregion Validar Correo
 }

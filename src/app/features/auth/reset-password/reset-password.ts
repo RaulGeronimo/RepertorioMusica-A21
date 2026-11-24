@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Usuario } from '@core/models/usuario';
 import { AlertasService } from '@core/services/alertas.service';
 import { UsuariosService } from '@core/services/usuarios.service';
 import { FormValidationUtils } from '@shared/utils/form-validation.utils';
@@ -14,7 +13,7 @@ import { FormValidationUtils } from '@shared/utils/form-validation.utils';
 })
 export class ResetPassword implements OnInit {
   email: FormGroup;
-  user: FormGroup;
+  codigoForm: FormGroup;
   password: FormGroup;
 
   fieldTextType = {
@@ -24,9 +23,8 @@ export class ResetPassword implements OnInit {
 
   currentStep = signal<number>(1);
 
-  usuario: Usuario = {} as Usuario;
-  usuarioEncontrado: Usuario = {} as Usuario;
-  usuarioId: number = 0;
+  correoSolicitado = '';
+  codigoIngresado = '';
 
   ngOnInit(): void {
     document.body.style.overflowY = 'auto';
@@ -45,8 +43,8 @@ export class ResetPassword implements OnInit {
       ],
     });
 
-    this.user = this.fb.group({
-      usuario: ['', Validators.required],
+    this.codigoForm = this.fb.group({
+      codigo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     });
 
     this.password = this.fb.group(
@@ -68,45 +66,54 @@ export class ResetPassword implements OnInit {
   }
 
   buscarCorreo() {
-    this.usuario.correo = this.email.value.correo;
+    const correo = this.email.value.correo.trim();
 
-    this.service.Validar(this.usuario).subscribe({
-      next: (res) => {
-        this.usuarioEncontrado = res;
+    this.service.solicitarRecuperacion(correo).subscribe({
+      next: () => {
+        this.correoSolicitado = correo;
+        this.codigoForm.reset();
         this.currentStep.set(2);
+        this.alerta.success(
+          'Revisa tu correo',
+          'Si el correo está registrado, te enviamos un código de verificación.',
+        );
       },
       error: (err: HttpErrorResponse) => {
-        this.alerta.manejarError(err, 'Error al Validar');
+        this.alerta.manejarError(err, 'Error al solicitar el código');
       },
     });
   }
 
-  buscarUsuario() {
-    this.usuario.usuario = this.user.value.usuario;
+  verificarCodigo() {
+    const codigo = this.codigoForm.value.codigo.trim();
 
-    this.service.Validar(this.usuario).subscribe({
-      next: (res) => {
-        this.usuarioEncontrado = Array.isArray(res) ? res[0] : res;
-        this.usuarioId = this.usuarioEncontrado?.usuarioId ?? 0;
+    this.service.verificarCodigo(this.correoSolicitado, codigo).subscribe({
+      next: () => {
+        this.codigoIngresado = codigo;
         this.currentStep.set(3);
       },
       error: (err: HttpErrorResponse) => {
-        this.alerta.manejarError(err, 'Error al Validar');
+        this.alerta.manejarError(err, 'Error al verificar el código');
       },
     });
   }
 
   cambiarPassword() {
-    this.usuario.password = this.password.value.password;
-
-    this.service.Validar(this.usuario).subscribe({
-      next: () => {
-        this.currentStep.set(4);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.alerta.manejarError(err, 'Error al Actualizar');
-      },
-    });
+    this.service
+      .restablecerPassword(
+        this.correoSolicitado,
+        this.codigoIngresado,
+        this.password.value.password,
+      )
+      .subscribe({
+        next: () => {
+          this.codigoIngresado = '';
+          this.currentStep.set(4);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.alerta.manejarError(err, 'Error al Actualizar');
+        },
+      });
   }
 
   toggleFieldTextType(field: 'password1' | 'password2') {
@@ -138,14 +145,17 @@ export class ResetPassword implements OnInit {
     );
   }
 
-  private readonly errorMessagesUser = {
-    usuario: { required: 'El campo Usuario es requerido.' },
+  private readonly errorMessagesCodigo = {
+    codigo: {
+      required: 'El código es requerido.',
+      pattern: 'El código debe tener 6 dígitos.',
+    },
   };
 
-  getErrorUser(controlName: keyof typeof this.errorMessagesUser): string | null {
+  getErrorCodigo(controlName: keyof typeof this.errorMessagesCodigo): string | null {
     return FormValidationUtils.getErrorMessage(
-      this.user.get(controlName),
-      this.errorMessagesUser[controlName],
+      this.codigoForm.get(controlName),
+      this.errorMessagesCodigo[controlName],
     );
   }
 

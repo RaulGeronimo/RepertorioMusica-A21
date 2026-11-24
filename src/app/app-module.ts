@@ -41,6 +41,7 @@ import { App } from './app';
 import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 import { ResetPassword } from './features/auth/reset-password/reset-password';
+import { VerifyEmail } from './features/auth/verify-email/verify-email';
 //#endregion Auth
 
 //#region Nav / Shared
@@ -136,6 +137,7 @@ import { QrScanner } from './shared/components/qr-scanner/qr-scanner';
     AlbumCancion,
     QrAcceso,
     QrScanner,
+    VerifyEmail,
   ],
   imports: [
     BrowserModule,

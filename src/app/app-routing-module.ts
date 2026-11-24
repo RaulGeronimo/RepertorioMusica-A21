@@ -7,6 +7,7 @@ import { permisosGuard } from '@core/guards/permisos-guard';
 import { Login } from '@features/auth/login/login';
 import { Register } from '@features/auth/register/register';
 import { ResetPassword } from '@features/auth/reset-password/reset-password';
+import { VerifyEmail } from '@features/auth/verify-email/verify-email';
 //#endregion Login
 import { Dashboard } from '@features/repertorio/dashboard/dashboard';
 import { UsuarioList } from '@features/repertorio/usuarios/usuario-list/usuario-list';
@@ -53,6 +54,11 @@ const routes: Routes = [
   {
     path: 'reset',
     component: ResetPassword,
+    canActivate: [noAuthGuard],
+  },
+  {
+    path: 'verify',
+    component: VerifyEmail,
     canActivate: [noAuthGuard],
   },
   //#endregion Rutas Públicas

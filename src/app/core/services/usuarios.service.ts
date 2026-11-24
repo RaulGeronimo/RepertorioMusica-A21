@@ -23,11 +23,19 @@ export class UsuariosService {
     return this.http.put(`${this.API_URL}/${usuarioId}`, usuario);
   }
 
-  Validar(filtro: Usuario) {
-    return this.http.post<Usuario>(`${this.API_URL}/validar`, filtro);
-  }
-
   exportarExcel() {
     return this.http.get(`${this.API_URL}/Exportar`, { responseType: 'blob' });
+  }
+
+  solicitarRecuperacion(correo: string) {
+    return this.http.post(`${this.API_URL}/recuperar/solicitar`, { correo });
+  }
+
+  verificarCodigo(correo: string, codigo: string) {
+    return this.http.post(`${this.API_URL}/recuperar/verificar`, { correo, codigo });
+  }
+
+  restablecerPassword(correo: string, codigo: string, password: string) {
+    return this.http.post(`${this.API_URL}/recuperar/restablecer`, { correo, codigo, password });
   }
 }

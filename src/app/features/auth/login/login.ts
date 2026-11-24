@@ -68,6 +68,11 @@ export class Login implements OnInit {
       next: (res) => this.sesionIniciada(res, request.usuario),
       error: (err: HttpErrorResponse) => {
         this.alerta.manejarError(err, 'Error de autenticación');
+
+        if ((err.error as { code?: string } | null)?.code === '100_405') {
+          const correo = request.usuario!.includes('@') ? request.usuario!.trim() : null;
+          this.router.navigate(['verify'], { queryParams: correo ? { correo } : {} });
+        }
       },
     });
   }

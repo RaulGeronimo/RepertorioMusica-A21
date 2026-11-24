@@ -3,7 +3,14 @@ import { AuthService } from '../services/auth.service';
 import { inject } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 
-const RUTAS_PUBLICAS = ['/auth/login', '/auth/refresh-token', '/auth/logout', '/auth/qr/login'];
+const RUTAS_PUBLICAS = [
+  '/auth/login',
+  '/auth/refresh-token',
+  '/auth/logout',
+  '/auth/qr/login',
+  '/auth/recuperar/',
+  '/auth/verificar-correo/'
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
