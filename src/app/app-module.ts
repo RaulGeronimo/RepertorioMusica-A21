@@ -61,6 +61,7 @@ import { BitacoraCarga } from './features/repertorio/bitacora/bitacora-carga/bit
 import { BitacoraError } from './features/repertorio/bitacora/bitacora-error/bitacora-error';
 import { Perfil } from './features/repertorio/usuarios/perfil/perfil';
 import { UsuarioList } from './features/repertorio/usuarios/usuario-list/usuario-list';
+import { UsuarioPermisos } from './features/repertorio/usuarios/usuario-permisos/usuario-permisos';
 //#endregion Usuario / Bitacora
 
 //#region CRUD
@@ -138,6 +139,7 @@ import { QrScanner } from './shared/components/qr-scanner/qr-scanner';
     QrAcceso,
     QrScanner,
     VerifyEmail,
+    UsuarioPermisos,
   ],
   imports: [
     BrowserModule,

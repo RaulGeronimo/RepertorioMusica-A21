@@ -45,7 +45,7 @@ export class AlertasService {
   ) {}
 
   manejarError(err: HttpErrorResponse, titulo: string) {
-    if (err.status === 400 || err.status === 401) {
+    if (err.status === 400 || err.status === 401 || err.status === 403) {
       const body = err.error as ApiError | null;
       this.warning(body?.message || titulo, titulo);
     } else {

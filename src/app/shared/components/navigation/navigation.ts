@@ -26,6 +26,7 @@ export class Navigation implements OnInit {
   puedeVerBitacora = false;
   puedeVerUsuarios = false;
   puedeVerOtrosProyectos = false;
+  esAdmin = false;
 
   // proyecto = environment.proyecto;
   URL_Anime = environment.urlAnime;
@@ -142,6 +143,12 @@ export class Navigation implements OnInit {
       routerLink: ['users'],
       seccion: Seccion.Usuarios,
     },
+    {
+      tipo: 'link',
+      nombre: 'Permisos',
+      routerLink: ['permisos'],
+      soloAdmin: true,
+    },
   ];
   //#endregion Auditoria
 
@@ -188,6 +195,7 @@ export class Navigation implements OnInit {
     this.puedeVerBitacora = this.permiso.puedeVer(Seccion.Bitacora);
     this.puedeVerUsuarios = this.permiso.puedeVer(Seccion.Usuarios);
     this.puedeVerOtrosProyectos = this.permiso.puedeVer(Seccion.OtrosProyectos);
+    this.esAdmin = this.permiso.esAdmin();
   }
 
   get otrosProyectosFiltrados() {
@@ -204,6 +212,11 @@ export class Navigation implements OnInit {
 
   esMulti(item: NavItem): item is NavMultiLinkItem {
     return item.tipo === 'multi';
+  }
+
+  // Los links marcados soloAdmin (Permisos) solo los ve un administrador
+  puedeVerItem(item: NavItem): boolean {
+    return item.tipo === 'link' && item.soloAdmin ? this.esAdmin : true;
   }
 
   puedeVerSeccion(seccion?: Seccion): boolean {

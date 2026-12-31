@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth-guard';
 import { noAuthGuard } from '@core/guards/no-auth-guard';
 import { permisosGuard } from '@core/guards/permisos-guard';
+import { adminGuard } from '@core/guards/admin-guard';
 import { Login } from '@features/auth/login/login';
 import { Register } from '@features/auth/register/register';
 import { ResetPassword } from '@features/auth/reset-password/reset-password';
@@ -11,6 +12,7 @@ import { VerifyEmail } from '@features/auth/verify-email/verify-email';
 //#endregion Login
 import { Dashboard } from '@features/repertorio/dashboard/dashboard';
 import { UsuarioList } from '@features/repertorio/usuarios/usuario-list/usuario-list';
+import { UsuarioPermisos } from '@features/repertorio/usuarios/usuario-permisos/usuario-permisos';
 import { Perfil } from '@features/repertorio/usuarios/perfil/perfil';
 import { BitacoraCarga } from '@features/repertorio/bitacora/bitacora-carga/bitacora-carga';
 import { BitacoraError } from '@features/repertorio/bitacora/bitacora-error/bitacora-error';
@@ -90,6 +92,11 @@ const routes: Routes = [
         path: 'users',
         component: UsuarioList,
         data: { seccion: 'Usuarios', permiso: 'puedeVer' },
+      },
+      {
+        path: 'permisos',
+        component: UsuarioPermisos,
+        canActivate: [adminGuard],
       },
       {
         path: 'profile',

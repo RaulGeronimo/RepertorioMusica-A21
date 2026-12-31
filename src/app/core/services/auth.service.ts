@@ -26,6 +26,7 @@ export type ResultadoRenovacion = 'ok' | 'invalida' | 'red';
 interface JwtPayload {
   Usuario: string;
   Permisos: string[];
+  EsAdmin?: string | boolean;
 }
 
 const RENOVAR_ANTES_MS = 2 * 60 * 1000;
@@ -171,6 +172,19 @@ export class AuthService {
         puedeVer: props['ver'] ?? false,
       } as Permiso;
     });
+  }
+
+  // Solo para mostrar u ocultar opciones; el backend vuelve a validarlo en cada llamada.
+  esAdmin(): boolean {
+    const token = this.obtenerToken();
+    if (!token) return false;
+
+    try {
+      const payload = jwtDecode<JwtPayload>(token);
+      return String(payload.EsAdmin).toLowerCase() === 'true';
+    } catch {
+      return false;
+    }
   }
 
   tienePermiso(seccion: string, permiso: keyof Permiso): boolean {

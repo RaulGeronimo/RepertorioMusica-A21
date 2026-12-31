@@ -19,6 +19,7 @@ export interface NavLinkItem {
   nombre     : string;
   routerLink : string[];
   seccion   ?: Seccion;
+  soloAdmin ?: boolean;
 }
 
 export interface NavDropdownItem {

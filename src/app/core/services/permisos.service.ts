@@ -11,6 +11,10 @@ export class PermisosService {
     return this.authService.obtenerPermisos();
   }
 
+  esAdmin(): boolean {
+    return this.authService.esAdmin();
+  }
+
   puedeVer(seccionId: number): boolean {
     return this.permisos.some((p) => p.seccionId === seccionId && p.puedeVer);
   }

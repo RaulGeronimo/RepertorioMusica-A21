@@ -19,8 +19,7 @@
             <div class="offcanvas-header custom-offcanvas-header">
                 <img src="favicon.ico" alt="Logo" width="20" height="20" class="d-inline-block align-text-top">
                 <h5 class="offcanvas-title" id="offcanvasDarkNavbarLabel">{{proyecto.nombre}}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
-                    aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
 
             <div class="offcanvas-body d-flex flex-column">
@@ -96,14 +95,14 @@
                     }
 
                     <!-- Separador antes de Auditoria / Usuarios / Otros Proyectos -->
-                    @if(puedeVerBitacora|| puedeVerUsuarios){
+                    @if(puedeVerBitacora|| puedeVerUsuarios || esAdmin){
                     <hr class="hr hr-blurry" />
                     }
 
                     <!-- Sección de auditoria: Bitácora, Usuarios -->
                     @for (item of navItemsAuditoria; track $index) {
                     <ng-container>
-                        @if(puedeVerSeccion(item.seccion)){
+                        @if(puedeVerSeccion(item.seccion) && puedeVerItem(item)){
                         <ng-container>
 
                             <!-- Link simple -->

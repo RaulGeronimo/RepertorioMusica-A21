@@ -1,0 +1,137 @@
+<div class="container-scroll">
+    <div class="row mt-2">
+        <div class="col-12 col-xl-10 mx-auto">
+
+            <!-- Buscador de usuario -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <label for="buscarUsuario" class="form-label small fw-medium">Usuario</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input id="buscarUsuario" type="text" class="form-control" autocomplete="off"
+                            placeholder="Buscar por usuario, nombre, correo o rol" [formControl]="busqueda"
+                            [matAutocomplete]="auto">
+                        @if(seleccionado){
+                        <button type="button" class="btn btn-outline-secondary" (click)="limpiar()"
+                            title="Quitar selección">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        }
+                    </div>
+
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="mostrar"
+                        (optionSelected)="seleccionar($event.option.value)">
+                        @for(u of filtrados; track u.usuarioId){
+                        <mat-option [value]="u">
+                            <span class="fw-medium">{{ u.usuario }}</span>
+                            <small class="text-muted"> · {{ u.nombreCompleto }} · {{ u.rol }}</small>
+                        </mat-option>
+                        } @empty {
+                        <mat-option disabled>Sin resultados</mat-option>
+                        }
+                    </mat-autocomplete>
+                </div>
+            </div>
+
+            @if(cargando){
+            <p class="text-center">Cargando permisos...</p>
+            }
+            @else if(datos){
+
+            <!-- Barra de acciones -->
+            <div class="card mb-3 barra-permisos">
+                <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                    <div class="me-auto">
+                        <h5 class="mb-0">Permisos de {{ datos.usuario }}</h5>
+                        <small class="text-muted">
+                            Rol:
+                            <select class="form-select form-select-sm d-inline-block w-auto align-middle fw-bold"
+                                id="rolUsuario" [disabled]="rolBloqueado"
+                                [title]="rolBloqueado ? 'Este rol no se puede cambiar' : 'Cambiar el rol del usuario'"
+                                (change)="cambiarRol(+$any($event.target).value, $any($event.target))">
+                                @for(r of roles; track r.RolId){
+                                <option [value]="r.RolId" [selected]="r.RolId === seleccionado?.rolId">{{ r.Rol }}
+                                </option>
+                                }
+                            </select>
+                            · {{ activos }} de {{ total }} permisos activos
+                        </small>
+                    </div>
+
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="todosModulos" [checked]="todoMarcado"
+                            [indeterminate]="algunoMarcado" [disabled]="bloqueado"
+                            (change)="cambiarTodo($any($event.target).checked)">
+                        <label class="form-check-label" for="todosModulos">Todos los módulos</label>
+                    </div>
+
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-success" (click)="guardar()"
+                            [disabled]="bloqueado || !modificado">Guardar</button>
+                        <button type="button" class="btn btn-outline-secondary" (click)="descartar()"
+                            [disabled]="bloqueado || !modificado">Descartar</button>
+                        <button type="button" class="btn btn-warning" (click)="restablecer()" [disabled]="bloqueado"
+                            title="Volver a los permisos iniciales de su rol">
+                            Restablecer a «{{ datos.rol }}»
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @if(datos.esAdmin){
+            <div class="alert alert-info py-2">
+                Un administrador tiene acceso total y sus permisos no se pueden modificar.
+            </div>
+            }
+            @else if(soloVer){
+            <div class="alert alert-secondary py-2">
+                El rol {{ datos.rol }} solo permite «Ver». Para asignar Crear, Editar o Eliminar hay que
+                cambiarle el rol al usuario.
+            </div>
+            }
+
+            <!-- Un módulo por tarjeta -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 pb-3">
+                @for(p of permisos; track p.seccionId){
+                <div class="col">
+                    <div class="card h-100 modulo">
+                        <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                            <strong>{{ p.seccion }}</strong>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" [id]="'todo-' + p.seccionId"
+                                    [checked]="moduloCompleto(p)" [indeterminate]="moduloParcial(p)"
+                                    [disabled]="bloqueado" (change)="cambiarModulo(p, $any($event.target).checked)">
+                                <label class="form-check-label" [attr.for]="'todo-' + p.seccionId">Todo</label>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <p class="small text-muted mb-3">{{ p.descripcion }}</p>
+
+                            <div class="row row-cols-2 g-2">
+                                @for(a of acciones; track a.clave){
+                                <div class="col">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                            [id]="'p' + p.seccionId + '-' + a.clave" [checked]="p[a.clave]"
+                                            [disabled]="bloqueado || !permite(p, a.clave)"
+                                            (change)="cambiar(p, a.clave, $any($event.target).checked)">
+                                        <label class="form-check-label"
+                                            [attr.for]="'p' + p.seccionId + '-' + a.clave">{{ a.etiqueta }}</label>
+                                    </div>
+                                </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+            @else {
+            <p class="text-center text-muted">Elige un usuario para ver y modificar sus permisos.</p>
+            }
+
+        </div>
+    </div>
+</div>

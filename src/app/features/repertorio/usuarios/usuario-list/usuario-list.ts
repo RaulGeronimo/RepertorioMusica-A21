@@ -6,7 +6,6 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { PermisosService } from '@core/services/permisos.service';
 import { environment } from '@environments/environment';
-import { Seccion } from '@shared/enums/seccion';
 
 import { CatalogosService } from '@core/services/catalogos.service';
 import { Usuario, UsuarioResponse } from '@core/models/usuario';
@@ -84,7 +83,8 @@ export class UsuarioList implements OnInit, AfterViewInit {
   }
 
   obtenerPermiso() {
-    this.puedeEditarUsuarios = this.permiso.puedeEditar(Seccion.Usuarios);
+    // Cambiar rol y estado es exclusivo de los administradores (el backend lo exige)
+    this.puedeEditarUsuarios = this.permiso.esAdmin();
   }
 
   obtenerDatos() {
@@ -200,7 +200,7 @@ export class UsuarioList implements OnInit, AfterViewInit {
         usuario.rol = nuevoRolId;
         this.alerta.mostrarAlertaSimple(
           'Rol actualizado',
-          `El usuario '${usuario.usuario}' ahora tiene el rol: ${nombreRol}.`,
+          `El usuario '${usuario.usuario}' ahora tiene el rol: ${nombreRol}. Sus permisos se restablecieron a los iniciales de ese rol; puedes ajustarlos en Permisos.`,
           'success',
         );
       },
